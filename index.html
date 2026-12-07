@@ -982,10 +982,20 @@
         var photos = []; // { mesh, dataUrl, slot }
         /* photos persist in this browser's localStorage (compressed first),
            so they are still hanging on the tree next time the page opens */
-        var PHOTO_KEY = 'xinyu-tree-photos-v1';
+        /* Photos used to share one key across every tree on this address, so a photo
+   hung on one tree showed up on the others. Key by page path now, so each
+   tree keeps its own photos. */
+        var PHOTO_KEY = 'tree-photos-v1-' + location.pathname.replace(/[^A-Za-z0-9]+/g, '-');
         function loadStoredPhotos() {
           try {
             var raw = window.localStorage.getItem(PHOTO_KEY);
+            if (!raw && location.pathname.indexOf('christmas-tree-xiaozhen') !== -1) {
+              raw = window.localStorage.getItem('xinyu-tree-photos-v1');
+              if (raw) {
+                try { window.localStorage.setItem(PHOTO_KEY, raw); } catch (e) {}
+                try { window.localStorage.removeItem('xinyu-tree-photos-v1'); } catch (e) {}
+              }
+            }
             if (!raw) return [];
             var arr = JSON.parse(raw);
             if (!Array.isArray(arr)) return [];
