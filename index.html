@@ -1502,7 +1502,7 @@
           });
         });
 
-        /* ---- music: ONE single player for everything — domestic search （QQ音乐 / 网易云，iTunes only as backup) + built-in carols (WebAudio, full) ---- */
+        /* ---- music: ONE single player for everything — domestic search （QQ音乐，iTunes only as backup) + built-in carols (WebAudio, full) ---- */
         var musicBtn = document.getElementById('musicBtn');
         var musicOverlay = document.getElementById('musicOverlay');
         var nowPlayingEl = document.getElementById('nowPlaying');
@@ -1733,7 +1733,7 @@
           var item = remoteItems[btn.getAttribute('data-rid')];
           if (item) playRemote(item);
         });
-        /* -- search: domestic sources first （QQ音乐 → 网易云）, iTunes only as backup; every failure keeps its specific reason -- */
+        /* -- search: QQ音乐 first, iTunes only as backup; every failure keeps its specific reason -- */
         function fetchJson(url, ms) {
           return new Promise(function (resolve, reject) {
             var ctrl = ('AbortController' in window) ? new AbortController() : null;
@@ -1851,9 +1851,9 @@
           if (!q) { searchMsg.textContent = '先输入歌名或歌手名字，再点搜索'; return; }
           if (searching) return;
           searching = true;
-          searchMsg.textContent = '正在搜索（先试 QQ 音乐，再试网易云）…';
+          searchMsg.textContent = '正在搜索 QQ 音乐…';
           searchResults.innerHTML = '';
-          var sources = [['QQ音乐', searchQQ], ['网易云音乐', searchNetease], ['iTunes备用源', searchItunes]];
+          var sources = [['QQ音乐', searchQQ], ['iTunes备用源', searchItunes]];
           var errors = [];
           (function next(i) {
             if (i >= sources.length) {
@@ -1864,7 +1864,7 @@
             sources[i][1](q).then(function (items) {
               searching = false;
               renderResults(items);
-              searchMsg.textContent = sources[i][0] === 'iTunes备用源' ? '前两个源没连上，这是备用源的结果，点一首试听 30 秒' : '来自' + sources[i][0] + '，点一首就能播，再点一次暂停';
+              searchMsg.textContent = sources[i][0] === 'iTunes备用源' ? 'QQ 没连上，这是备用源的结果，点一首试听 30 秒' : '来自' + sources[i][0] + '，点一首就能播，再点一次暂停';
             }).catch(function (e) {
               errors.push(sources[i][0] + '（' + (e && e.message ? e.message : '未知错误') + '）');
               next(i + 1);
